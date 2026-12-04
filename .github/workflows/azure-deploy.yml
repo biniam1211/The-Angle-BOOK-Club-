@@ -1,8 +1,7 @@
 name: Deploy to Azure
 
+# Legacy Azure pipeline (pre-v1 layout). Manual only; the live app deploys on Vercel.
 on:
-  push:
-    branches: [main, claude/understand-project-scope-BiluE]
   workflow_dispatch:
 
 env:
