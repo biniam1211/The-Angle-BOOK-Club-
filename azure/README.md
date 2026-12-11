@@ -1,3 +1,7 @@
+> **Legacy / not the live path.** This Azure setup predates the v1 rebuild and targets the old
+> `backend/` + Socket.io layout. The production app deploys to Vercel (see the root README).
+> Keep this as a reference if you later move to Azure; it needs updating before use.
+
 # 🚀 AZURE DEPLOYMENT GUIDE - Full Cloud Infrastructure
 
 Complete guide to deploying The Angle BOOK Club on Microsoft Azure with all services.

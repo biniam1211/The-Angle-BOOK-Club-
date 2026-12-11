@@ -1,0 +1,10 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  
+  <g transform="translate(256 262) scale(0.84375) translate(-256 -262)">
+    <!-- An open book seen at an angle: two pages meeting at the spine -->
+    <path d="M256 150 L256 380" stroke="#8C2F39" stroke-width="22" stroke-linecap="round"/>
+    <path d="M256 150 C 210 128, 150 124, 112 136 L112 362 C 150 350, 210 354, 256 380" fill="none" stroke="#8C2F39" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M256 150 L400 112 L400 340 L256 380" fill="#8C2F39" fill-opacity="0.92" stroke="#8C2F39" stroke-width="22" stroke-linejoin="round"/>
+  </g>
+</svg>

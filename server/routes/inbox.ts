@@ -26,7 +26,8 @@ inbox.get('/notifications', async (req, res) => {
        'id', n.id, 'type', n.type, 'createdAt', n.created_at, 'read', n.read_at IS NOT NULL,
        'actor', ${userJson('a')},
        'post', CASE WHEN p.id IS NULL THEN NULL ELSE json_build_object('id', p.id, 'text', p.text, 'bookTitle', b.title) END,
-       'commentText', cm.text) AS n, n.created_at, n.id
+       'commentText', cm.text,
+       'youFollow', EXISTS(SELECT 1 FROM follows f WHERE f.follower_id = $1 AND f.followee_id = a.id)) AS n, n.created_at, n.id
      FROM notifications n
      JOIN users a ON a.id = n.actor_id
      LEFT JOIN posts p ON p.id = n.post_id

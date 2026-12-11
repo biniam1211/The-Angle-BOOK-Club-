@@ -104,6 +104,7 @@ export interface AppNotification {
   actor: UserSummary;
   post: { id: string; text: string; bookTitle: string | null } | null;
   commentText: string | null;
+  youFollow: boolean;
 }
 
 export interface Thread {

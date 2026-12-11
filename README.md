@@ -1,268 +1,84 @@
-# 📚 The Angle BOOK Club - Readers Feed
+# The Angle: Book Club
 
-A **mobile-first social platform for book lovers**. Share your reading journey, discover new books, and connect with fellow readers.
+A social reading app. People keep shelves (want to read, reading, read), post about books, follow readers whose taste they trust, and talk one-on-one.
 
-Think "Goodreads meets Twitter" - a beautiful, modern app built for book enthusiasts who want to share their thoughts, discuss books, and build a reading community.
+It's mobile-first and installable as a PWA, with light and dark themes.
 
----
+![Screens](docs/screens.png)
 
-## ✨ Features
+## What's in v1
 
-### 🎯 Core Features
-- **📱 Mobile-First Design** - Optimized for smartphones with responsive layout
-- **✍️ Post & Share** - Share thoughts about books you're reading
-- **📖 Book Tagging** - Attach book info (title, author, cover) to posts via Google Books API
-- **❤️ Social Interactions** - Like and comment on posts
-- **💬 Real-time Chat** - Direct messaging with other readers
-- **🔍 Book Search** - Integrated Google Books API for searching millions of books
-- **✏️ Edit & Delete** - Full control over your posts
-- **🔐 Authentication** - Secure JWT-based login and registration
+- **Accounts:** sign up, sign in, session cookies, and a 3-step onboarding (genres, first shelf books, readers to follow).
+- **Home:**
+  - A "Currently reading" strip with one-tap progress updates.
+  - Following and Discover feeds, with infinite scroll and pull-to-refresh.
+- **Posts:**
+  - Text with an optional attached book.
+  - Likes (optimistic), comments, edit and delete, share link.
+- **Books:**
+  - A page for every book: cover, description, community stats, ratings, readers you follow, and posts about it.
+  - Search runs against the local catalogue first, then Open Library and Google Books.
+- **Shelves:**
+  - Want, Reading (page progress) and Read (with a 1–5 rating).
+  - Starting or finishing a book can post to your feed.
+- **Library:** your shelves, with read books grouped by year.
+- **Profiles:** bio, photo, stats (read this year, followers), follow, message.
+- **Activity:** likes, comments and follows, grouped by time, with unread badges.
+- **Messages:** one-on-one threads with unread counts. New messages arrive by polling, and a failed send can be retried.
+- **PWA:** installable, works offline for the app shell, and caches book covers.
 
-### 🚀 Tech Stack
+## Stack
 
-**Frontend:**
-- React 18 + TypeScript
-- React Router for navigation
-- Axios for API calls
-- Mobile-first responsive CSS
-- Socket.io client (for real-time messaging)
+| Layer | Choice |
+|---|---|
+| App | React 19, Vite, TanStack Query, React Router 7, Motion, Lucide |
+| API | Express 5 (one serverless function on Vercel), zod, JWT in an httpOnly cookie |
+| Data | Postgres (Neon in production), plain SQL migrations |
+| Design | Custom tokens in `src/styles/`: Fraunces (serif) + Inter, paper/ink palette, light and dark |
 
-**Backend:**
-- Node.js + Express + TypeScript
-- PostgreSQL database
-- JWT authentication
-- Socket.io (WebSockets for chat)
-- Google Books API integration
-- Zod for validation
-
----
-
-## 📸 Screenshots
-
-*Coming soon - mobile and desktop views*
-
----
-
-## 🛠️ Installation & Setup
-
-### Prerequisites
-- Node.js 18+
-- PostgreSQL 14+
-- Google Books API key (optional, for book search)
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/biniam1211/The-Angle-BOOK-Club-.git
-cd The-Angle-BOOK-Club-
+```text
+src/       React app (pages/, components/, lib/, styles/)
+server/    Express app, routes, SQL migrations, seed catalogue
+api/       Vercel function entry (wraps server/app.ts)
+shared/    Types shared by app and API
+scripts/   migrate, seed, icon generation
+tests/     API tests (Vitest + supertest against Postgres)
 ```
 
-### 2. Backend Setup
+## Run it locally
+
+You need Node 20+ and Postgres 14+.
 
 ```bash
-cd backend
-
-# Install dependencies
 npm install
-
-# Copy environment file
-cp .env.example .env
-
-# Edit .env with your configuration:
-#   - DATABASE_URL: Your PostgreSQL connection string
-#   - JWT_SECRET: A secure random string
-#   - GOOGLE_BOOKS_API_KEY: Your API key (optional)
-nano .env
-
-# Create PostgreSQL database
-createdb angle_book_club
-
-# Run migrations to set up tables
-npm run migrate
-
-# Start backend server
-npm run dev
+createdb angle                                  # or any Postgres you have
+export DATABASE_URL=postgres://localhost:5432/angle
+npm run db:migrate && SEED_DEMO=true npm run db:seed
+npm run dev                                     # API on :3001, app on :5173 (proxied /api)
 ```
 
-Backend will run on `http://localhost:3001`
+`SEED_DEMO=true` creates a sample account: username `demo`, password `angle-demo` (or whatever `DEMO_PASSWORD` is set to).
 
-### 3. Frontend Setup
+To run the tests, point them at a throwaway database, because they wipe it:
 
 ```bash
-# From project root
-cd ../
-
-# Install dependencies
-npm install
-
-# Copy environment file
-cp .env.example .env
-
-# Start frontend dev server
-npm run dev
+createdb angle_test
+TEST_DATABASE_URL=postgres://localhost:5432/angle_test npm test
+npm run typecheck
 ```
 
-Frontend will run on `http://localhost:5173`
+## Deploy (Vercel)
 
-### 4. Open the App
+1. Import the repo into Vercel. `vercel.json` already sets the build (`npm run vercel-build`, which migrates, seeds the catalogue, then builds).
+2. In **Storage**, create a **Neon Postgres** database and connect it to the project. That sets `DATABASE_URL`.
+3. Add these environment variables:
+   - `JWT_SECRET`: a long random string. Required.
+   - `SEED_DEMO=true` and `DEMO_PASSWORD`: optional, for the demo account.
+   - `GOOGLE_BOOKS_API_KEY`: optional. It improves search coverage; without it, search uses Open Library.
+4. Deploy. Migrations are idempotent and run on every build.
 
-Visit `http://localhost:5173` and create an account to get started!
+## Notes
 
----
-
-## 📚 Project Structure
-
-```
-The-Angle-BOOK-Club-/
-├── backend/                 # Node.js backend
-│   ├── src/
-│   │   ├── config/          # Database config
-│   │   ├── controllers/     # Route controllers
-│   │   ├── db/              # Schema & migrations
-│   │   ├── middleware/      # Auth & error handling
-│   │   ├── models/          # Database models
-│   │   ├── routes/          # API routes
-│   │   ├── services/        # External services (Google Books)
-│   │   ├── types/           # TypeScript types
-│   │   └── server.ts        # Main server file
-│   ├── package.json
-│   └── README.md
-│
-├── src/                     # React frontend
-│   ├── api/                 # API client & endpoints
-│   ├── components/          # React components
-│   ├── context/             # Auth context
-│   ├── pages/               # Page components
-│   ├── App.tsx              # Main app component
-│   ├── main.tsx             # Entry point
-│   ├── styles.css           # Mobile-first CSS
-│   └── types.ts             # TypeScript types
-│
-├── package.json
-├── vite.config.ts
-└── README.md
-```
-
----
-
-## 🔌 API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login user
-- `GET /api/auth/me` - Get current user
-
-### Posts
-- `GET /api/posts` - Get feed
-- `POST /api/posts` - Create post
-- `GET /api/posts/:id` - Get single post
-- `PUT /api/posts/:id` - Update post
-- `DELETE /api/posts/:id` - Delete post
-- `GET /api/posts/user/:userId` - Get user's posts
-
-### Social
-- `POST /api/likes/:postId` - Toggle like
-- `GET /api/comments/:postId` - Get comments
-- `POST /api/comments/:postId` - Create comment
-- `DELETE /api/comments/:id` - Delete comment
-
-### Messaging
-- `GET /api/messages/threads` - Get chat threads
-- `POST /api/messages/threads` - Create thread
-- `GET /api/messages/threads/:threadId/messages` - Get messages
-- `POST /api/messages/threads/:threadId/messages` - Send message
-
-### Books
-- `GET /api/books/search?q=query` - Search books (Google Books API)
-- `GET /api/books/:id` - Get book by ID
-
----
-
-## 🎨 Design Philosophy
-
-**Mobile-First**
-- Designed for smartphones from the ground up
-- Touch-friendly interface
-- Optimized for one-handed use
-- Responsive design scales up to desktop
-
-**Modern & Clean**
-- Dark theme for comfortable reading
-- Smooth animations and transitions
-- Clear typography
-- Intuitive navigation
-
-**Book-Centric**
-- Books are first-class citizens
-- Easy book tagging with autocomplete
-- Beautiful book cover displays
-- Google Books integration
-
----
-
-## 🚧 Roadmap
-
-### Phase 1: MVP ✅ (Current)
-- [x] Backend API with PostgreSQL
-- [x] Authentication system
-- [x] Post creation and social features
-- [x] Real-time messaging
-- [x] Book search integration
-- [x] Mobile-first responsive design
-
-### Phase 2: Enhanced Features (Next)
-- [ ] User profiles and settings
-- [ ] Friend system (add/remove friends)
-- [ ] Notifications (likes, comments, messages)
-- [ ] Image uploads (avatars, custom book covers)
-- [ ] Search functionality (users, posts, books)
-- [ ] Reading lists and bookshelves
-
-### Phase 3: Mobile App Packaging
-- [ ] Capacitor integration for native iOS/Android
-- [ ] Push notifications
-- [ ] Offline support and PWA
-- [ ] App store deployment
-
-### Phase 4: Community Features
-- [ ] Book clubs and groups
-- [ ] Reading challenges
-- [ ] Book recommendations
-- [ ] Activity feed customization
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
----
-
-## 📝 License
-
-MIT License - feel free to use this project for learning or building your own book community!
-
----
-
-## 💡 About
-
-Built with ❤️ for book lovers who want to share their reading journey.
-
-**Tech Stack Highlights:**
-- Modern React with TypeScript
-- Production-ready Node.js backend
-- PostgreSQL for data persistence
-- Real-time WebSocket communication
-- Google Books API integration
-- Mobile-first responsive design
-- JWT authentication
-
----
-
-## 📧 Contact
-
-For questions or feedback, please open an issue on GitHub.
-
----
-
-Made with 📚 by readers, for readers.
+- **Realtime:** serverless functions can't hold sockets, so messages poll every 2.5 seconds while a thread is open, and badges every 30 seconds. To get push, move to SSE or a hosted pub/sub (Ably, Pusher, Supabase Realtime).
+- **Avatars:** stored in Postgres (≤280 KB, resized on the client). Move to object storage when scale calls for it.
+- **Azure:** `azure/` holds an older infrastructure setup that is kept for reference. It isn't the live path.
