@@ -71,9 +71,9 @@ npm run typecheck
 
 1. Import the repo into Vercel. `vercel.json` already sets the build (`npm run vercel-build`, which migrates, seeds the catalogue, then builds).
 2. In **Storage**, create a **Neon Postgres** database and connect it to the project. That sets `DATABASE_URL`.
-3. Add these environment variables:
-   - `JWT_SECRET`: a long random string. Required.
-   - `SEED_DEMO=true` and `DEMO_PASSWORD`: optional, for the demo account.
+3. Optional environment variables:
+   - `JWT_SECRET`: signs session cookies. If it's unset, a key is derived from `DATABASE_URL`.
+   - `SEED_DEMO=true` with a private `DEMO_PASSWORD`: creates the sample account.
    - `GOOGLE_BOOKS_API_KEY`: optional. It improves search coverage; without it, search uses Open Library.
 4. Deploy. Migrations are idempotent and run on every build.
 

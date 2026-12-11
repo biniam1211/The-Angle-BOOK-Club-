@@ -28,7 +28,11 @@ for (const b of seedBooks) {
 console.log(`[seed] ${seedBooks.length} catalogue books ready`);
 
 // Optional demo account so a fresh deployment can be explored right away.
-if (process.env.SEED_DEMO === 'true') {
+const demoAllowed = !process.env.VERCEL || !!process.env.DEMO_PASSWORD;
+if (process.env.SEED_DEMO === 'true' && !demoAllowed) {
+  console.warn('[seed] SEED_DEMO is set but DEMO_PASSWORD is not; skipping the demo account in production.');
+}
+if (process.env.SEED_DEMO === 'true' && demoAllowed) {
   const exists = await one('SELECT 1 FROM users WHERE username = $1', ['demo']);
   if (!exists) {
     const password = process.env.DEMO_PASSWORD || 'angle-demo';
